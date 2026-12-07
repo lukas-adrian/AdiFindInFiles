@@ -7,10 +7,13 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using FindInFiles.Classes;
 using FindInFiles.Extensions;
+using FindInFiles.Model;
 using FindInFiles.ProgressBarWindow;
+using FindInFiles.View;
 using FindInFiles.ViewModel;
 using PlugInBase;
 using Serilog;
@@ -67,41 +70,36 @@ namespace FindInFiles
          SplitterColumn.Width = new GridLength(0);
          PreviewColumn.Width = new GridLength(0);
 
+         WarmUpGrid(vm);
+         
          vm.ProgressChanged += Vm_ProgressChanged;
          vm.ProgressCompleted += Vm_ProgressCompleted;
       }
 
-      #region private Functions
-
-
-      /// <summary>
-      /// 
-      /// </summary>
-      private void ExpandTree()
+      private void WarmUpGrid(vmSearch vm)
       {
-         Log.Information("ExpandTree");
-         
-         // Disable processing of the Dispatcher queue to improve performance
-         using (Dispatcher.DisableProcessing())
-         {
-            ExpandTreeItems(tvResult.Items);
-         }
+         // Dummy file, only needed so the grid can measure one row
+         SearchResultFile dummyFile = new SearchResultFile { FilePath = "x" };
+         GroupState dummyState = new GroupState { IsExpanded = true, SourceFile = dummyFile };
 
-         void ExpandTreeItems(ItemCollection items)
+         List<ResultRow> rows = new()
          {
-            foreach (var item in items)
-            {
-               var treeViewItem = tvResult.ItemContainerGenerator.ContainerFromItem(item) as TreeViewItem;
-               if (treeViewItem != null)
-               {
-                  treeViewItem.IsExpanded = true; // Expand current item
+            new ResultRow(dummyFile, new FoundItem { Result = "x" }, dummyState)
+         };
 
-                  // Process child items
-                  ExpandTreeItems(treeViewItem.Items);
-               }
-            }
-         }
+         ICollectionView view = CollectionViewSource.GetDefaultView(rows);
+         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ResultRow.State)));
+
+         vm.ResultView = view;
+         dgResult.UpdateLayout();
+
+         // Set the saved width only after measuring
+         dgResult.Columns[0].Width = new DataGridLength(vm.LocColWidth);
+
+         vm.ResultView = null;
       }
+      
+      #region private Functions
 
       /// <summary>
       /// 
@@ -213,16 +211,16 @@ namespace FindInFiles
          vm.MaxPreviewWidth = PreviewColumn.Width.Value;
       }
 
-      /// <summary>
-      /// 
-      /// </summary>
-      /// <param name="sender"></param>
-      /// <param name="e"></param>
-      private void CbSearchPath_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-      {
-         vmSearch vm = DataContext as vmSearch;
-         vm.AddItemToPath(cbSearchPath.SelectedItem?.ToString());
-      }
+      // /// <summary>
+      // /// 
+      // /// </summary>
+      // /// <param name="sender"></param>
+      // /// <param name="e"></param>
+      // private void CbSearchPath_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+      // {
+      //    vmSearch vm = DataContext as vmSearch;
+      //    vm.AddItemToPath(cbSearchPath.SelectedItem?.ToString());
+      // }
 
       /// <summary>
       /// 
@@ -261,12 +259,12 @@ namespace FindInFiles
             PreviewColumn.Width = new GridLength(vm.MaxPreviewWidth);
             butPreview.Content = "<<<";
 
-            Tuple<SearchResultFile, FoundItem?>? foundItems = Helper.GetCurrentTreeViewItem(tvResult, tvResult.SelectedItem);
-            if (foundItems is { Item2: not null })
-               ShowCurrentFileInPrewView(
-                  foundItems.Item1,
-                  Page: foundItems.Item2.Page,
-                  LineNumberSelectIn: foundItems.Item2.LineNumber);
+            // Tuple<SearchResultFile, FoundItem?>? foundItems = Helper.GetCurrentTreeViewItem(tvResult, tvResult.SelectedItem);
+            // if (foundItems is { Item2: not null })
+            //    ShowCurrentFileInPrewView(
+            //       foundItems.Item1,
+            //       Page: foundItems.Item2.Page,
+            //       LineNumberSelectIn: foundItems.Item2.LineNumber);
          }
          else
          {
@@ -283,59 +281,36 @@ namespace FindInFiles
       /// <param name="e"></param>
       private void ButOptions_Click(Object sender, RoutedEventArgs e)
       {
-         if (OptionsRow.Height.Value == 0)
-         {
-            OptionsRow.Height = _gLengthOptionsHeight;
-            TextSearchRow.Height = new GridLength(TextSearchRow.Height.Value + OptionsRow.Height.Value);
-         }
-         else
-         {
-            OptionsRow.Height = new GridLength(0);
-            TextSearchRow.Height = new GridLength(TextSearchRow.Height.Value - _gLengthOptionsHeight.Value);
-         }
+         SettingsWindow dlg = new() { Owner = this, DataContext = DataContext };
+         dlg.ShowDialog();
       }
 
-      /// <summary>
-      /// 
-      /// </summary>
-      /// <param name="sender"></param>
-      /// <param name="e"></param>
-      private void TvResult_OnSelectedItemChanged(Object sender, RoutedPropertyChangedEventArgs<Object> e)
-      {
-         Tuple<SearchResultFile, FoundItem?>? foundItems = Helper.GetCurrentTreeViewItem(sender as TreeView, e.NewValue);
-         if (foundItems is { Item2: not null })
-            ShowCurrentFileInPrewView(
-               foundItems.Item1,
-               Page: foundItems.Item2.Page,
-               LineNumberSelectIn: foundItems.Item2.LineNumber);
-      }
-
-      /// <summary>
-      /// 
-      /// </summary>
-      /// <param name="sender"></param>
-      /// <param name="e"></param>
-      private void ButPath_Click(object sender, RoutedEventArgs e)
-      {
-         var openFolderDialog = new Microsoft.Win32.OpenFolderDialog
-         {
-            Title = "Select a Directory",
-            DefaultDirectory = @"C:\"
-         };
-
-         if (openFolderDialog.ShowDialog() == true)
-         {
-            string selectedPath = openFolderDialog.FolderName;
-
-            vmSearch vm = DataContext as vmSearch;
-
-            if (vm.SearchPaths.All(path => string.Compare(path, selectedPath, StringComparison.OrdinalIgnoreCase) != 0))
-               vm.SearchPaths.Add(selectedPath);
-
-            cbSearchPath.SelectedItem = selectedPath; // Set selected path
-            vm.AddItemToPath(cbSearchPath.Text);
-         }
-      }
+      // /// <summary>
+      // /// 
+      // /// </summary>
+      // /// <param name="sender"></param>
+      // /// <param name="e"></param>
+      // private void ButPath_Click(object sender, RoutedEventArgs e)
+      // {
+      //    var openFolderDialog = new Microsoft.Win32.OpenFolderDialog
+      //    {
+      //       Title = "Select a Directory",
+      //       DefaultDirectory = @"C:\"
+      //    };
+      //
+      //    if (openFolderDialog.ShowDialog() == true)
+      //    {
+      //       string selectedPath = openFolderDialog.FolderName;
+      //
+      //       vmSearch vm = DataContext as vmSearch;
+      //
+      //       if (vm.SearchPaths.All(path => string.Compare(path, selectedPath, StringComparison.OrdinalIgnoreCase) != 0))
+      //          vm.SearchPaths.Add(selectedPath);
+      //
+      //       cbSearchPath.SelectedItem = selectedPath; // Set selected path
+      //       vm.AddItemToPath(cbSearchPath.Text);
+      //    }
+      // }
 
       /// <summary>
       /// 
@@ -364,26 +339,87 @@ namespace FindInFiles
             tbStatusBar.Text = $"in {vm.SearchResultList.Count} of {vm.FilesCountAll} file found";
          else
             tbStatusBar.Text = $"in {vm.SearchResultList.Count} of {vm.FilesCountAll} files found";
+         
+         if (vm.SkippedFiles.Count > 0)
+         {
+            tbSkipped.Text = $"{vm.SkippedFiles.Count} skipped";
+            tbSkipped.Visibility = Visibility.Visible;
+         }
+         else
+            tbSkipped.Visibility = Visibility.Collapsed;
 
+         Dispatcher.BeginInvoke(new Action(() =>
+         {
+            // Nur die erste Gruppe kurz aufklappen, damit eine Datenzeile gemessen wird
+            CollectionViewGroup? firstGroup = dgResult.Items.Groups?.OfType<CollectionViewGroup>().FirstOrDefault();
+            if (firstGroup?.Items.FirstOrDefault() is not ResultRow firstRow) return;
+
+            firstRow.State.IsExpanded = true;
+            dgResult.UpdateLayout();
+            firstRow.State.IsExpanded = false;
+         }), System.Windows.Threading.DispatcherPriority.Loaded);
       }
 
+      private void cbSearchText_KeyDown(object sender, KeyEventArgs e)
+      {
+         if (e.Key == Key.Enter)
+         {
+            // Prevent the 'Ding' sound and the newline character
+            e.Handled = true; 
+        
+            // Trigger your existing search logic
+            ButSearch_Click(sender, e);
+         }
+      }
+      
+      private void ButPathAdd_Click(object sender, RoutedEventArgs e)
+      {
+         (DataContext as vmSearch)?.PathItems.Add(new PathItem());
+      }
+
+      private void ButPathRemove_Click(object sender, RoutedEventArgs e)
+      {
+         if (DataContext is not vmSearch vm) return;
+         if (((FrameworkElement)sender).DataContext is not PathItem item) return;
+
+         vm.PathItems.Remove(item);
+
+         // Always keep one row
+         if (vm.PathItems.Count == 0) vm.PathItems.Add(new PathItem());
+      }
+
+      private void ButPathRow_Click(object sender, RoutedEventArgs e)
+      {
+         if (((FrameworkElement)sender).DataContext is not PathItem item) return;
+
+         // Folder dialog as in ButPath_Click, the result goes to item.Value
+      }
+      
       /// <summary>
       /// 
       /// </summary>
       /// <param name="sender"></param>
       /// <param name="e"></param>
-      private void ButSearch_Click(object sender, RoutedEventArgs e)
+      private async void ButSearch_Click(object sender, RoutedEventArgs e)
       {
          Log.Information("Start to search");
          vmSearch vm = DataContext as vmSearch;
 
-         string folderPath = cbSearchPath.Text; // Get folder path from ComboBox
-         if (!Directory.Exists(folderPath))
+         // All paths come from the path list
+         List<string> lstPaths = vm.Path.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList();
+         if (lstPaths.Count == 0)
+         {
+            MessageBox.Show("No folder given", "SearchInFiles", MessageBoxButton.OK, MessageBoxImage.Stop, MessageBoxResult.OK);
+            return;
+         }
+
+         List<string> lstMissing = lstPaths.Where(p => !Directory.Exists(p)).ToList();
+         if (lstMissing.Count > 0)
          {
 #if DEBUG
-            Log.Debug("Folder {folderPath} doens't exists", folderPath);
+            Log.Debug("Folders {folders} don't exist", string.Join(";", lstMissing));
 #endif
-            MessageBox.Show("Folder does not exists", "SearchInFiles", MessageBoxButton.OK, MessageBoxImage.Stop, MessageBoxResult.OK);
+            MessageBox.Show("Folder does not exist:\n" + string.Join("\n", lstMissing), "SearchInFiles", MessageBoxButton.OK, MessageBoxImage.Stop, MessageBoxResult.OK);
             return;
          }
 
@@ -402,13 +438,17 @@ namespace FindInFiles
          _pgWindow.Owner = this;
          _pgWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
          _pgWindow.Show();
-
+         _pgWindow.SetCollecting();
 
          (DataContext as vmSearch)?.SearchCommand.Execute(null);
 
          gSearch.IsEnabled = false;
 
-         vm.AddItemsSearchHistory(cbSearchText.Text, cbSearchPath.Text, cbSearchExt.Text);
+         vm.AddItemsSearchHistory(cbSearchText.Text, vm.Path, cbSearchExt.Text);
+         
+         // Every path goes into the history on its own, reversed so the first row ends up on top
+         foreach (string sPath in Enumerable.Reverse(lstPaths))
+            vm.AddItemToPath(sPath);
       }
 
       /// <summary>
@@ -418,7 +458,8 @@ namespace FindInFiles
       /// <param name="e"></param>
       private void OpenFile_Click(object sender, RoutedEventArgs e)
       {
-         Tuple<SearchResultFile, FoundItem?>? foundItems = Helper.GetCurrentTreeViewItem(tvResult, tvResult.SelectedItem);
+         Tuple<SearchResultFile, FoundItem?>? foundItems = GetSelectedRow();
+         //Tuple<SearchResultFile, FoundItem?>? foundItems = Helper.GetCurrentTreeViewItem(tvResult, tvResult.SelectedItem);
 
          if (foundItems != null && File.Exists(foundItems?.Item1.FilePath))
          {
@@ -459,7 +500,8 @@ namespace FindInFiles
       /// <param name="e"></param>
       private void ShowInExplorer_Click(object sender, RoutedEventArgs e)
       {
-         Tuple<SearchResultFile, FoundItem?>? foundItems = Helper.GetCurrentTreeViewItem(tvResult, tvResult.SelectedItem);
+         Tuple<SearchResultFile, FoundItem?>? foundItems = GetSelectedRow();
+         //Tuple<SearchResultFile, FoundItem?>? foundItems = Helper.GetCurrentTreeViewItem(tvResult, tvResult.SelectedItem);
 
          if (File.Exists(foundItems?.Item1.FilePath))
          {
@@ -488,21 +530,15 @@ namespace FindInFiles
       /// </summary>
       /// <param name="sender"></param>
       /// <param name="e"></param>
-      private void ButDelHistory_Click(Object sender, RoutedEventArgs e)
-      {
-         vmSearch vm = DataContext as vmSearch;
-         vm.DeleteHistory();
-      }
-
-      /// <summary>
-      /// 
-      /// </summary>
-      /// <param name="sender"></param>
-      /// <param name="e"></param>
       private void MainWindow_OnClosing(Object? sender, CancelEventArgs e)
       {
          vmSearch vm = DataContext as vmSearch;
          vm.SaveHistory();
+         
+         if (dgResult.Columns[0].ActualWidth > dgResult.MinColumnWidth)
+            vm.LocColWidth = (int)dgResult.Columns[0].ActualWidth;
+         if (dgResult.Columns[1].ActualWidth > dgResult.MinColumnWidth)
+            vm.ResColWidth = (int)dgResult.Columns[1].ActualWidth;
          vm.SaveSettings();
       }
 
@@ -514,29 +550,24 @@ namespace FindInFiles
       private void RemoveButton_Click(object sender, RoutedEventArgs e)
       {
          var button = sender as Button;
+         vmSearch vm = DataContext as vmSearch;
+
+         // Path history entries sit in the rows' ComboBoxes, so the path is in Tag
+         if (button?.Tag is string sPath)
+         {
+            vm.RemoveItemPath(sPath);
+            return;
+         }
 
          if (button?.CommandParameter is Object[] objParameters)
          {
-            vmSearch vm = DataContext as vmSearch;
-
             if (objParameters[0] == cbSearchText)
                vm.RemoveItemText(objParameters[1].ToString());
-            else if (objParameters[0] == cbSearchPath)
-               vm.RemoveItemPath(objParameters[1].ToString());
             else if (objParameters[0] == cbSearchExt)
                vm.RemoveItemExt(objParameters[1].ToString());
          }
       }
 
-      /// <summary>
-      /// 
-      /// </summary>
-      /// <param name="sender"></param>
-      /// <param name="e"></param>
-      private void CtrlExpandTree_Click(Object sender, RoutedEventArgs e)
-      {
-         ExpandTree();
-      }
 
       /// <summary>
       /// 
@@ -571,7 +602,48 @@ namespace FindInFiles
       }
 
       #endregion Events
+      
+      
+      private Tuple<SearchResultFile, FoundItem?>? GetSelectedRow()
+      {
+         if (dgResult.SelectedItem is not ResultRow row) return null;
+         return Tuple.Create(row.ParentFile, (FoundItem?)row.Item);
+      }
 
+      private void DgResult_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+      {
+         if (dgResult.SelectedItem is ResultRow row)
+            ShowCurrentFileInPrewView(
+               row.ParentFile,
+               Page: row.Item.Page,
+               LineNumberSelectIn: row.Item.LineNumber);
+      }
+
+      private void CtrlExpandTree_Click(object sender, RoutedEventArgs e)
+      {
+         SetAllGroupsExpanded(true);
+      }
+
+      private void CtrlCollapseTree_Click(object sender, RoutedEventArgs e)
+      {
+         SetAllGroupsExpanded(false);
+      }
+
+      private void SetAllGroupsExpanded(bool expanded)
+      {
+         if (dgResult.Items.Groups == null) return;
+
+         foreach (CollectionViewGroup group in dgResult.Items.Groups.OfType<CollectionViewGroup>())
+         {
+            if (group.Name is GroupState state)
+               state.IsExpanded = expanded;
+         }
+      }
+
+      private void TbSkipped_Click(Object sender, MouseButtonEventArgs e)
+      {
+         new SkippedFilesWindow { Owner = this, DataContext = DataContext }.Show();
+      }
    }
 
 }

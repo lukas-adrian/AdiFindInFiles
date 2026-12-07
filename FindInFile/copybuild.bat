@@ -12,7 +12,7 @@ IF "%CONFIG%"=="" (
 )
 
 set "PLATFORM=x64"
-set "TARGETFRAMEWORK=net8.0-windows"
+set "TARGETFRAMEWORK=net10.0-windows"
 
 REM ==== Set the correct relative paths based on batch file location ====
 set "SRC=%~dp0PlugIns"

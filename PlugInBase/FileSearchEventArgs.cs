@@ -32,6 +32,8 @@ namespace PlugInBase
       public Int32? totalFilesAllOut { get; set; }
       public string? Value { get; private set; }
 
+      /// <summary>files that were not searched, with the reason</summary>
+      public List<SkippedFile>? SkippedFiles { get; set; }
 
       public FileSearchEventArgs(
          Status eventStatus,

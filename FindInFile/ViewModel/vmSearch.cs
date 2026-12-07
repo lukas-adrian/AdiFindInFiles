@@ -2,9 +2,11 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.IO.Enumeration;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using FindInFiles.Classes;
 using FindInFiles.Classes.PlugInLoader;
@@ -49,16 +51,20 @@ namespace FindInFiles.ViewModel
          }
       }
 
+      public ObservableCollection<PathItem> PathItems { get; } = new();
+
       public string Path
       {
-         get { return _model.Path; }
+         get { return string.Join(";", PathItems.Select(p => p.Value.Trim()).Where(p => p.Length > 0)); }
          set
          {
-            if (_model.Path != value)
-            {
-               _model.Path = value;
-               OnPropertyChanged();
-            }
+            PathItems.Clear();
+            foreach (string p in (value ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+               PathItems.Add(new PathItem { Value = p });
+
+            // Always keep one empty row
+            if (PathItems.Count == 0) PathItems.Add(new PathItem());
+            OnPropertyChanged();
          }
       }
 
@@ -186,6 +192,7 @@ namespace FindInFiles.ViewModel
                   _model.SearchMinMB = 0;
                }
                OnPropertyChanged();
+               OnPropertyChanged(nameof(FilterSummary));
             }
          }
       }
@@ -208,6 +215,7 @@ namespace FindInFiles.ViewModel
                _model.SearchMaxMB = 0;
             }
             OnPropertyChanged();
+            OnPropertyChanged(nameof(FilterSummary));
          }
       }
 
@@ -258,6 +266,110 @@ namespace FindInFiles.ViewModel
          }
       }
 
+      public int LocColWidth
+      {
+         get { return _model.LocColWidth; }
+         set
+         {
+            if (_model.LocColWidth != value)
+            {
+               _model.LocColWidth = value;
+               OnPropertyChanged();
+            }
+         }
+      }
+
+      public int ResColWidth
+      {
+         get { return _model.ResColWidth; }
+         set
+         {
+            if (_model.ResColWidth != value)
+            {
+               _model.ResColWidth = value;
+               OnPropertyChanged();
+            }
+         }
+      }
+      
+      private string _excludeFolders = "";
+      public string ExcludeFolders
+      {
+         get { return _excludeFolders; }
+         set
+         {
+            if (_excludeFolders == value) return;
+            _excludeFolders = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(FilterSummary));
+         }
+      }
+
+      private DateTime? _modifiedFrom;
+      public DateTime? ModifiedFrom
+      {
+         get { return _modifiedFrom; }
+         set
+         {
+            if (_modifiedFrom == value) return;
+            _modifiedFrom = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(FilterSummary));
+         }
+      }
+
+      private DateTime? _modifiedTo;
+      public DateTime? ModifiedTo
+      {
+         get { return _modifiedTo; }
+         set
+         {
+            if (_modifiedTo == value) return;
+            _modifiedTo = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(FilterSummary));
+         }
+      }
+      
+      private int _sortMode;
+      public int SortMode
+      {
+         get { return _sortMode; }
+         set
+         {
+            if (_sortMode == value) return;
+            _sortMode = value;
+            OnPropertyChanged();
+            ApplyResultView(ResultView);
+         }
+      }
+
+      private string _resultFilter = "";
+      public string ResultFilter
+      {
+         get { return _resultFilter; }
+         set
+         {
+            if (_resultFilter == value) return;
+            _resultFilter = value;
+            OnPropertyChanged();
+            ApplyResultView(ResultView);
+         }
+      }
+      
+      private ConcurrentBag<SkippedFile> SkippedFilesTmp = new();
+
+      private ObservableCollection<SkippedFile> _skippedFiles = new();
+      public ObservableCollection<SkippedFile> SkippedFiles
+      {
+         get { return _skippedFiles; }
+         private set
+         {
+            _skippedFiles = value;
+            OnPropertyChanged();
+         }
+      }
+
       public string Title { get; set; }
       public double MaxPreviewWidth { get; set; }
       public CancellationTokenSource CancellationTokenSource { get; set; }
@@ -281,6 +393,30 @@ namespace FindInFiles.ViewModel
       public Dictionary<String, IPreviewPlugIn> _dicPrewviewPlugin { get; set; }
       private ConcurrentBag<PlugInBase.SearchResultFile> SearchResultListTmp;
       private readonly object _lock = new object();
+      
+      private ICollectionView _resultView;
+      public ICollectionView ResultView
+      {
+         get { return _resultView; }
+         set
+         {
+            _resultView = value;
+            OnPropertyChanged();
+         }
+      }
+      
+      public string FilterSummary
+      {
+         get
+         {
+            List<string> parts = new();
+            if (SearchMinMB > 0 || SearchMaxMB > 0)
+               parts.Add(SearchMaxMB > 0 ? $"size {SearchMinMB}–{SearchMaxMB} MB" : $"size ≥ {SearchMinMB} MB");
+            if (ModifiedFrom != null || ModifiedTo != null) parts.Add("date");
+            if (!string.IsNullOrWhiteSpace(ExcludeFolders)) parts.Add("excluded folders");
+            return parts.Count == 0 ? "no filters" : string.Join(", ", parts);
+         }
+      }
 
       /// <summary>
       /// 
@@ -360,8 +496,6 @@ namespace FindInFiles.ViewModel
       /// <summary>
       /// 
       /// </summary>
-      /// <param name="sender"></param>
-      /// <param name="e"></param>
       private void PlugInOnDebugOutput(Object? sender, String e)
       {
 #if DEBUG
@@ -374,6 +508,18 @@ namespace FindInFiles.ViewModel
          Log.Information("search complete");
          lock (_lock)
          {
+            if (e.SkippedFiles != null)
+               foreach (SkippedFile sf in e.SkippedFiles)
+                  SkippedFilesTmp.Add(sf);
+
+            // A crashed plugin must not disappear silently
+            if (e.EventStatus == FileSearchEventArgs.Status.Error)
+               SkippedFilesTmp.Add(new SkippedFile
+               {
+                  FilePath = (sender as ISearchInFolderPlugIn)?.Name ?? "plugin",
+                  Reason = e.Value ?? "error"
+               });
+            
             if (e.EventStatus == FileSearchEventArgs.Status.Completed)
             {
                List<PlugInBase.SearchResultFile> results = e.ResultList;
@@ -396,6 +542,61 @@ namespace FindInFiles.ViewModel
          PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
       }
       
+      private static IEnumerable<FileInfo> EnumerateFilesFiltered(string sPath, string sPattern, bool bRecurse, HashSet<string> setExcluded)
+      {
+         EnumerationOptions options = new()
+         {
+            RecurseSubdirectories = bRecurse,
+            IgnoreInaccessible = true,
+            // Same as before: hidden and system files are included
+            AttributesToSkip = 0
+         };
+
+         return new FileSystemEnumerable<FileInfo>(
+            sPath,
+            (ref FileSystemEntry entry) => (FileInfo)entry.ToFileSystemInfo(),
+            options)
+         {
+            ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+               !entry.IsDirectory && FileSystemName.MatchesSimpleExpression(sPattern, entry.FileName),
+            // Excluded folders are not entered at all
+            ShouldRecursePredicate = (ref FileSystemEntry entry) =>
+               !setExcluded.Contains(entry.FileName.ToString())
+         };
+      }
+
+      private static bool ValidateFileDate(FileInfo fi, DateTime? dtFrom, DateTime? dtTo)
+      {
+         if (dtFrom != null && fi.LastWriteTime < dtFrom.Value.Date) return false;
+         if (dtTo != null && fi.LastWriteTime >= dtTo.Value.Date.AddDays(1)) return false;
+         return true;
+      }
+      
+      
+      private void ApplyResultView(ICollectionView? view)
+      {
+         if (view == null) return;
+
+         view.SortDescriptions.Clear();
+         switch (SortMode)
+         {
+            case 1: view.SortDescriptions.Add(new SortDescription(nameof(ResultRow.FileSizeBytes), ListSortDirection.Descending)); break;
+            case 2: view.SortDescriptions.Add(new SortDescription(nameof(ResultRow.HitCount), ListSortDirection.Descending)); break;
+            case 3: view.SortDescriptions.Add(new SortDescription(nameof(ResultRow.FileName), ListSortDirection.Ascending)); break;
+         }
+
+         // Keeps the hits of one file together and in order
+         view.SortDescriptions.Add(new SortDescription(nameof(ResultRow.FilePath), ListSortDirection.Ascending));
+         view.SortDescriptions.Add(new SortDescription(nameof(ResultRow.SortKey), ListSortDirection.Ascending));
+
+         string sFilter = ResultFilter.Trim();
+         view.Filter = sFilter.Length == 0
+            ? null
+            : o => o is ResultRow r &&
+                   ((r.Result ?? "").Contains(sFilter, StringComparison.OrdinalIgnoreCase) ||
+                    r.FilePath.Contains(sFilter, StringComparison.OrdinalIgnoreCase));
+      }
+      
       #region ICommand
             
       public event EventHandler<int> ProgressChanged;
@@ -410,6 +611,10 @@ namespace FindInFiles.ViewModel
          
          SearchResultListTmp = new ConcurrentBag<SearchResultFile>();
          SearchResultList = new ObservableCollection<SearchResultFile>();
+         SkippedFilesTmp = new ConcurrentBag<SkippedFile>();
+         SkippedFiles = new ObservableCollection<SkippedFile>();
+         ResultView = null;
+         ResultFilter = "";
          FilesCountAll = 0;
 
          var progress = new Progress<int>(percent => 
@@ -451,46 +656,58 @@ namespace FindInFiles.ViewModel
             Log.Debug("seraching for search plugins");
 #endif
             Dictionary<Guid, (ISearchInFolderPlugIn, List<String>)> dicPlugInSearch = new();
-            foreach (var (sPattern, sExt) in lstExtensionPairs)
+            // Values are read once, the loop below runs on a background thread
+            string[] arrSearchPaths = Path.Split(';', StringSplitOptions.RemoveEmptyEntries);
+            SearchOption searchOption = SubDirs ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+            int iMinMB = SearchMinMB;
+            int iMaxMB = SearchMaxMB;
+            CancellationToken token = CancellationTokenSource.Token;
+            HashSet<string> setExcluded = new(
+               ExcludeFolders.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+               StringComparer.OrdinalIgnoreCase);
+            DateTime? dtFrom = ModifiedFrom;
+            DateTime? dtTo = ModifiedTo;
+            
+            await Task.Run(() =>
             {
-               List<string> lstFilesChecked = new();
-               DirectoryInfo dirPath = new DirectoryInfo(Path);
-               SearchOption searchOption = SubDirs ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
-               foreach (FileInfo fi in dirPath.EnumerateFiles(sPattern, searchOption))
+               foreach (var (sPattern, sExt) in lstExtensionPairs)
                {
-                  if (ValidateFileSize(fi, SearchMinMB, SearchMaxMB))
-                  {
-                     lstFilesChecked.Add(fi.FullName);
-                  }
-               }
-               ISearchInFolderPlugIn plugIn;
-               if (_dicExtensionPlugin.TryGetValue(sExt.ToUpper(), out plugIn))
-               {
-#if DEBUG
-                  Log.Verbose("found serach plugin for ext {sExt}", sExt);
-#endif
-                  if(!dicPlugInSearch.ContainsKey(plugIn.ID))
-                     dicPlugInSearch.Add(plugIn.ID, (plugIn, lstFilesChecked));
-               }
-               else if (_dicExtensionPlugin.TryGetValue("", out plugIn))
-               {//default
-#if DEBUG
-                  Log.Verbose("using default serach plugin for ext {sExt}", sExt);
-#endif
-                  if(!dicPlugInSearch.ContainsKey(plugIn.ID))
-                     dicPlugInSearch.Add(plugIn.ID, (plugIn, lstFilesChecked));
-               }
-               else
-               {
-                  throw new NotImplementedException($"no PlugIn loaeded | 20241120-112231");
-               }
-            }
+                  List<string> lstFilesChecked = new();
 
+                  foreach (string sSearchPath in arrSearchPaths)
+                  {
+                     foreach (FileInfo fi in EnumerateFilesFiltered(sSearchPath, sPattern, searchOption == SearchOption.AllDirectories, setExcluded))
+                     {
+                        // Patterns like *.doc also return .docx, so the extension is checked exactly
+                        if (sExt.Length > 0 && !sExt.Contains('*') && !fi.Extension.Equals(sExt, StringComparison.OrdinalIgnoreCase))
+                           continue;
+                        
+                        token.ThrowIfCancellationRequested();
+
+                        if (ValidateFileSize(fi, iMinMB, iMaxMB) && ValidateFileDate(fi, dtFrom, dtTo))
+                           lstFilesChecked.Add(fi.FullName);
+                     }
+                  }
+
+                  ISearchInFolderPlugIn plugIn;
+                  if (!_dicExtensionPlugin.TryGetValue(sExt.ToUpper(), out plugIn) &&
+                      !_dicExtensionPlugin.TryGetValue("", out plugIn))
+                  {
+                     throw new NotImplementedException($"no PlugIn loaeded | 20241120-112231");
+                  }
+
+                  // Mehrere Muster desselben Plugins: Dateilisten zusammenführen
+                  if (dicPlugInSearch.TryGetValue(plugIn.ID, out var existing))
+                     existing.Item2.AddRange(lstFilesChecked);
+                  else
+                     dicPlugInSearch.Add(plugIn.ID, (plugIn, lstFilesChecked));
+               }
+            }, token);
 
             foreach (KeyValuePair<Guid, (ISearchInFolderPlugIn plugIn, List<String> Files)> kvp in dicPlugInSearch)
             {
                tasks.Add(Task.Run(() => kvp.Value.plugIn.SearchInFolder(
-                  kvp.Value.Files,
+                  kvp.Value.Files.Distinct().ToList(),
                   SearchText,
                   MatchCase,
                   WholeWord,
@@ -499,11 +716,25 @@ namespace FindInFiles.ViewModel
             }
 
             await Task.WhenAll(tasks);
-
-            foreach (SearchResultFile result in SearchResultListTmp)
+            
+            SkippedFiles = new ObservableCollection<SkippedFile>(SkippedFilesTmp.OrderBy(s => s.FilePath));
+            var results = SearchResultListTmp.ToList();
+            SearchResultList = new ObservableCollection<SearchResultFile>(results);
+            
+            // Flache Zeilenliste für das DataGrid, gruppiert nach Datei
+            List<ResultRow> rows = new();
+            foreach (SearchResultFile file in results)
             {
-               SearchResultList.Add(result);
+               // Ein Zustand pro Datei, standardmäßig zugeklappt
+               GroupState state = new() { SourceFile = file };
+               foreach (FoundItem item in file.FoundItems)
+                  rows.Add(new ResultRow(file, item, state));
             }
+
+            ICollectionView view = CollectionViewSource.GetDefaultView(rows);
+            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ResultRow.State)));
+            ApplyResultView(view);
+            ResultView = view;
          }
          catch (OperationCanceledException)
          {
@@ -519,6 +750,7 @@ namespace FindInFiles.ViewModel
             ProgressCompleted?.Invoke(this, EventArgs.Empty);
          }
       }
+      
       
       /// <summary>
       /// 
@@ -731,7 +963,7 @@ namespace FindInFiles.ViewModel
       {
          Log.Information("loading settings");
          if (!File.Exists(SettingsFilePath))
-         {//Default value
+         { //Default value
             MaxPreviewFileSizeMB = 5;
             SubDirs = false;
             WholeWord = false;
@@ -743,6 +975,9 @@ namespace FindInFiles.ViewModel
             SearchText = "";
             Extension = "";
             Path = "";
+            LocColWidth = 140;
+            ResColWidth = 400;
+            ExcludeFolders = "bin, obj, .git";
          }
          else
          {
@@ -763,6 +998,9 @@ namespace FindInFiles.ViewModel
             SearchText = settings.SearchText;
             Extension = settings.Extension;
             Path = settings.Path;
+            LocColWidth = settings.LocColWidth;
+            ResColWidth = settings.ResColWitdth;
+            ExcludeFolders = settings.ExcludeFolders ?? "";
 
          }
       }
@@ -793,6 +1031,9 @@ namespace FindInFiles.ViewModel
             SearchText = SearchText,
             Extension = Extension,
             Path = Path,
+            LocColWidth = LocColWidth,
+            ResColWitdth = ResColWidth,
+            ExcludeFolders = ExcludeFolders
          };
 
          string json = JsonConvert.SerializeObject(settings, jsonSettings);
@@ -811,35 +1052,6 @@ namespace FindInFiles.ViewModel
          SearchTexts.Clear();
             
          File.Delete(HistoryFilePath);
-      }
-      
-      public class Settings
-      {
-         public uint MaxPreviewSize { get; set; }
-         public bool SubDirs { get; set; }
-         public bool WholeWord { get; set; }
-         public bool MatchCase { get; set; }
-         public int SearchMinMB { get; set; }
-         public int SearchMaxMB { get; set; }
-         public string SearchText { get; set; }
-         public string Extension { get; set; }
-         public string Path { get; set; }
-
-         [DefaultValue(10)]
-         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-         public int MaxHistoryItems { get; set; }
-
-         [DefaultValue(400)]            
-         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-         public double MaxPreviewWidth { get; set; }
-         
-         [DefaultValue(600)]            
-         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-         public int WindowHeight { get; set; }
-         
-         [DefaultValue(600)]            
-         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-         public int WindowWidth { get; set; }
       }
       
       #endregion Save/Load user files

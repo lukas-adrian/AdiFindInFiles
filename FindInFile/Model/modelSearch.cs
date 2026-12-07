@@ -23,6 +23,8 @@ public class modelSearch
    public Int32 MaxHistoryItems { get; set; }
    public bool WholeWord { get; set; }
    public bool MatchCase { get; set; }
+   public int LocColWidth { get; set; }
+   public int ResColWidth { get; set; }
 
 
    public modelSearch()

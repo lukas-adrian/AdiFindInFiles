@@ -15,6 +15,10 @@ namespace FindInFiles.Classes.PlugInLoader
 
       protected override Assembly Load(AssemblyName assemblyName)
       {
+         // PlugInBase muss aus dem Default-Context kommen, sonst ist es ein anderer Typ als im Host
+         if (assemblyName.Name == "PlugInBase")
+            return null;
+         
          string assemblyPath = _resolver.ResolveAssemblyToPath(assemblyName);
          if (assemblyPath != null)
          {

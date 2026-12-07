@@ -1,0 +1,11 @@
+﻿<Window x:Class="FindInFiles.View.SkippedFilesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Skipped files" Width="750" Height="400" WindowStartupLocation="CenterOwner">
+    <DataGrid ItemsSource="{Binding SkippedFiles}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="File" Binding="{Binding FilePath}" Width="*" MinWidth="300"/>
+            <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="250" MinWidth="150"/>
+        </DataGrid.Columns>
+    </DataGrid>
+</Window>

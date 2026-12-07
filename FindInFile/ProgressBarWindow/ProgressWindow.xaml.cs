@@ -23,12 +23,19 @@ public partial class ProgressWindow : Window
       _cancellationTokenSource = cancellationTokenSource;
    }
    
+   public void SetCollecting()
+   {
+      progressBar.IsIndeterminate = true;
+      textBlockProgress.Text = "Collecting files...";
+   }
+   
    /// <summary>
    /// 
    /// </summary>
    /// <param name="percentage"></param>
    public void UpdateProgress(int percentage)
    {
+      progressBar.IsIndeterminate = false;
       progressBar.Value = percentage;
       textBlockProgress.Text = $"Processing... {percentage}%";
       if (percentage >= 100)
