@@ -10,3 +10,6 @@
 /FindInFiles.sln.DotSettings.user
 /PlugInBase/bin/
 /PlugInBase/obj/
+/AdiFindInFiles/obj/
+/AdiFindInFiles/bin/
+/AdiFindInFiles/AdiFindInFiles.csproj.user
