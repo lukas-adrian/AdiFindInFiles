@@ -4,8 +4,17 @@
         Title="Settings"
         SizeToContent="WidthAndHeight"
         ResizeMode="NoResize"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        Foreground="{DynamicResource TextBrush}">
     <StackPanel Margin="15">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <Label Content="Theme" Padding="0" VerticalAlignment="Center" Width="270"/>
+            <ComboBox Width="80" SelectedValuePath="Content" SelectedValue="{Binding Theme}">
+                <ComboBoxItem Content="Light"/>
+                <ComboBoxItem Content="Dark"/>
+            </ComboBox>
+        </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
             <Label Content="Show file in preview just until (MB, 0 = all)" Padding="0" VerticalAlignment="Center" Width="270"/>
             <TextBox Width="50" Text="{Binding MaxPreviewFileSizeMB, UpdateSourceTrigger=PropertyChanged}"/>
@@ -14,7 +23,7 @@
             <Label Content="Max items in history (0 = nothing saved)" Padding="0" VerticalAlignment="Center" Width="270"/>
             <TextBox Width="50" Text="{Binding MaxHistoryItems, UpdateSourceTrigger=PropertyChanged}"/>
         </StackPanel>
-        <Button Content="Clear History" Width="110" HorizontalAlignment="Left" Margin="0,8,0,15" Click="ClearHistory_Click"/>
-        <Button Content="Close" Width="80" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"/>
+        <Button Style="{StaticResource ModernButton}" Content="Clear History" Width="110" HorizontalAlignment="Left" Margin="0,8,0,15" Click="ClearHistory_Click"/>
+        <Button Style="{StaticResource ModernButton}" Content="Close" Width="80" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"/>
     </StackPanel>
 </Window>

@@ -23,6 +23,7 @@
         <Authors>Lukas Adrian</Authors>
         <Description>Find text in files</Description>
         <Product>AdiFindInFiles</Product>
+        <NoWarn>$(NoWarn);WPF0001</NoWarn>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -93,6 +94,14 @@
 
     <ItemGroup>
       <Reference Include="System.ObjectModel" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Page Update="Themes\Light.xaml">
+        <Generator>MSBuild:Compile</Generator>
+        <XamlRuntime>Wpf</XamlRuntime>
+        <SubType>Designer</SubType>
+      </Page>
     </ItemGroup>
     
     <Target Name="PostBuildCopyAll" AfterTargets="Build">

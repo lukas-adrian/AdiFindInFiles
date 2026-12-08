@@ -4,12 +4,14 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         mc:Ignorable="d"
-        Title="Progress" Height="150" Width="300" ResizeMode="NoResize">
+        Title="Progress" Height="150" Width="300" ResizeMode="NoResize"
+        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        Foreground="{DynamicResource TextBrush}">
     <Grid>
         <StackPanel Margin="20">
             <ProgressBar x:Name="progressBar" Minimum="0" Maximum="100" Height="20" />
-            <TextBlock x:Name="textBlockProgress" HorizontalAlignment="Center" />
-            <Button Content="Cancel" Click="butCancel_Click" />
+            <TextBlock x:Name="textBlockProgress" HorizontalAlignment="Center" Margin="0,8,0,8"/>
+            <Button Style="{StaticResource ModernButton}" Content="Cancel" Click="butCancel_Click" Width="80" Height="26"/>
         </StackPanel>
     </Grid>
 </Window>

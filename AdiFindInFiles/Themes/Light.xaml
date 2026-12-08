@@ -1,0 +1,32 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Own keys -->
+    <SolidColorBrush x:Key="TextBrush" Color="Black"/>
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="Gray"/>
+    <SolidColorBrush x:Key="LinkBrush" Color="Blue"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#F5F7FA"/>
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="#D5DAE1"/>
+    <SolidColorBrush x:Key="ButtonBrush" Color="LightGray"/>
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="DarkGray"/>
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="SlateGray"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#2D6CDF"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#2459B8"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#1D4A99"/>
+    <SolidColorBrush x:Key="GroupHeaderBrush" Color="WhiteSmoke"/>
+    <SolidColorBrush x:Key="GroupHeaderHoverBrush" Color="Gainsboro"/>
+    <SolidColorBrush x:Key="SplitterBrush" Color="Gray"/>
+
+    <!-- System keys: most default templates read their colors from here -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="Black"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="White"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="Black"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="Gray"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#0078D7"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#D9D9D9"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="Black"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}" Color="White"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}" Color="Black"/>
+</ResourceDictionary>

@@ -39,4 +39,8 @@ public class Settings
     [DefaultValue(400)]            
     [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
     public int ResColWitdth { get; set; }
+    
+    [DefaultValue("Light")]
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
+    public string Theme { get; set; }
 }

@@ -416,6 +416,21 @@ public class vmSearch : INotifyPropertyChanged
          return parts.Count == 0 ? "no filters" : string.Join(", ", parts);
       }
    }
+   
+   private string _theme = "Light";
+   public string Theme
+   {
+      get { return _theme; }
+      set
+      {
+         if (_theme == value) return;
+         _theme = value;
+         OnPropertyChanged();
+
+         // Applied right away, so the change is visible in the open settings dialog
+         ThemeManager.Apply(_theme);
+      }
+   }
 
    /// <summary>
    /// 
@@ -977,6 +992,7 @@ public class vmSearch : INotifyPropertyChanged
          LocColWidth = 140;
          ResColWidth = 400;
          ExcludeFolders = "bin, obj, .git";
+         Theme = "Light";
       }
       else
       {
@@ -1000,8 +1016,11 @@ public class vmSearch : INotifyPropertyChanged
          LocColWidth = settings.LocColWidth;
          ResColWidth = settings.ResColWitdth;
          ExcludeFolders = settings.ExcludeFolders ?? "";
+         Theme = string.IsNullOrEmpty(settings.Theme) ? "Light" : settings.Theme;
 
       }
+      
+      ThemeManager.Apply(Theme);
    }
       
    /// <summary>
@@ -1032,6 +1051,7 @@ public class vmSearch : INotifyPropertyChanged
          Path = Path,
          LocColWidth = LocColWidth,
          ResColWitdth = ResColWidth,
+         Theme = Theme,
          ExcludeFolders = ExcludeFolders
       };
 
