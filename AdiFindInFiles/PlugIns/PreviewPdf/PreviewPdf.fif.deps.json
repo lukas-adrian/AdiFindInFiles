@@ -8,23 +8,29 @@
     ".NETCoreApp,Version=v10.0": {
       "PreviewPdf.fif/1.0.0": {
         "dependencies": {
-          "PdfiumViewer": "2.13.0.0",
+          "PdfiumViewer.Updated": "2.14.5",
           "PlugInBase": "1.0.0.0"
         },
         "runtime": {
           "PreviewPdf.fif.dll": {}
         }
       },
-      "PdfiumViewer/2.13.0.0": {
+      "PdfiumViewer.Updated/2.14.5": {
         "runtime": {
-          "PdfiumViewer.dll": {
-            "assemblyVersion": "2.13.0.0",
-            "fileVersion": "2.13.0.0"
+          "lib/net6.0-windows7.0/PdfiumViewer.dll": {
+            "assemblyVersion": "2.14.5.0",
+            "fileVersion": "2.14.5.0",
+            "localPath": "PdfiumViewer.dll"
           }
         },
         "resources": {
-          "nl/PdfiumViewer.resources.dll": {
-            "locale": "nl"
+          "lib/net6.0-windows7.0/de/PdfiumViewer.resources.dll": {
+            "locale": "de",
+            "localPath": "de/PdfiumViewer.resources.dll"
+          },
+          "lib/net6.0-windows7.0/nl/PdfiumViewer.resources.dll": {
+            "locale": "nl",
+            "localPath": "nl/PdfiumViewer.resources.dll"
           }
         }
       },
@@ -44,10 +50,12 @@
       "serviceable": false,
       "sha512": ""
     },
-    "PdfiumViewer/2.13.0.0": {
-      "type": "reference",
-      "serviceable": false,
-      "sha512": ""
+    "PdfiumViewer.Updated/2.14.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-oFJyeZBsOkjcWfl++VZh5cPG4M6mbCeSgSnrNiEEKr4eBsY8g9OjeoNKlO8b7/SXAeC9nKXdVPhgNztEeFT0ig==",
+      "path": "pdfiumviewer.updated/2.14.5",
+      "hashPath": "pdfiumviewer.updated.2.14.5.nupkg.sha512"
     },
     "PlugInBase/1.0.0.0": {
       "type": "reference",

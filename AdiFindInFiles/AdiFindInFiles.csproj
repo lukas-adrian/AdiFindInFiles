@@ -8,13 +8,13 @@
         <UseWPF>true</UseWPF>
         <Company>AdiSoft</Company>
         <ApplicationIcon>icons\main.ico</ApplicationIcon>
-        <AssemblyVersion>2026.12.07.18</AssemblyVersion>
-        <FileVersion>2026.12.07.18</FileVersion>
+        <AssemblyVersion>2026.12.09.11</AssemblyVersion>
+        <FileVersion>2026.12.09.11</FileVersion>
         <StartupObject>AdiFindInFiles.App</StartupObject>
         <Title>AdiFindInFiles</Title>
         <PackageIcon>main128x128.png</PackageIcon>
         <Platforms>AnyCPU;x64</Platforms>
-        <Version>2026.12.07.18</Version>
+        <Version>2026.12.09.11</Version>
         <RepositoryUrl>https://github.com/lukas-adrian/FindInFiles</RepositoryUrl>
         <LangVersion>15</LangVersion>
         <AssemblyName>AdiFindInFiles</AssemblyName>

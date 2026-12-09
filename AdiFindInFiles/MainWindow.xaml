@@ -12,8 +12,13 @@
         Width="{Binding WindowWidth}"
         MinWidth="250"
         Closing="MainWindow_OnClosing"
+        FocusManager.FocusedElement="{Binding ElementName=cbSearchText}"
         Foreground="{DynamicResource TextBrush}">
 
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Find" Executed="Find_Executed"/>
+    </Window.CommandBindings>
+    
     <Window.Resources>
 
         <classes:ComboBoxMultiCmdConverter x:Key="ComboBoxMultiCmdConverter" />
@@ -356,7 +361,8 @@
                     VirtualizingPanel.IsVirtualizing="True"
                     VirtualizingPanel.VirtualizationMode="Recycling"
                     VirtualizingPanel.IsVirtualizingWhenGrouping="True"
-                    SelectionChanged="DgResult_OnSelectionChanged">
+                    SelectionChanged="DgResult_OnSelectionChanged"
+                    MouseDoubleClick="DgResult_MouseDoubleClick">
 
                     <DataGrid.RowStyle>
                         <Style TargetType="DataGridRow">

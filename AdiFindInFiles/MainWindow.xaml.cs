@@ -103,7 +103,7 @@ public partial class MainWindow : Window
    /// <summary>
    /// 
    /// </summary>
-   private void ShowCurrentFileInPrewView(SearchResultFile searchResult, int? Page, int? LineNumberSelectIn)
+   private void ShowCurrentFileInPrewView(SearchResultFile searchResult, int? Page, int? LineNumberSelectIn, string? Cell = null)
    {
       Log.Information("ExpandTree");
 #if DEBUG
@@ -124,17 +124,27 @@ public partial class MainWindow : Window
       {
          _sLastPreviewFile = sFilePath;
 
-         if (vm.dicLineNumbers.TryGetValue(sFilePath, out UInt64 outByteLength))
-         {
-            if (outByteLength > (ONE_MB * vm.MaxPreviewFileSizeMB))
-            {
-               StringBuilder sbText = new StringBuilder();
-               sbText.AppendLine($"File {Path.GetFileName(sFilePath)} is bigger than {vm.MaxPreviewFileSizeMB} MB");
-               sbText.AppendLine($"Current File size is {((double)outByteLength / (double)ONE_MB).ToString("0.00", CultureInfo.CurrentUICulture)} MB");
+         // The dictionary only knows files of the text plugin, so fall back to the real size
+         if (!vm.dicLineNumbers.TryGetValue(sFilePath, out UInt64 outByteLength))
+            outByteLength = (UInt64)new FileInfo(sFilePath).Length;
 
-               Log.Information("File size is too big");
-               return;
-            }
+         // 0 = no limit
+         if (vm.MaxPreviewFileSizeMB > 0 && outByteLength > (ONE_MB * vm.MaxPreviewFileSizeMB))
+         {
+            Log.Information("File size is too big");
+
+            PreviewHost.Content = new TextBlock
+            {
+               Text = $"File {Path.GetFileName(sFilePath)} is bigger than {vm.MaxPreviewFileSizeMB} MB" + Environment.NewLine +
+                      $"Current file size is {((double)outByteLength / ONE_MB).ToString("0.00", CultureInfo.CurrentUICulture)} MB",
+               HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+               VerticalAlignment = System.Windows.VerticalAlignment.Center,
+               TextWrapping = System.Windows.TextWrapping.Wrap
+            };
+
+            // Forget the file, so the next hit in it is checked again
+            _sLastPreviewFile = null;
+            return;
          }
       }
          
@@ -183,7 +193,8 @@ public partial class MainWindow : Window
       ParameterHelper param = new()
       {
          LineNumber = LineNumberSelectIn,
-         PageNumber = Page
+         PageNumber = Page,
+         Cell = Cell
       };
          
       Log.Information("set plugin to control");
@@ -611,10 +622,18 @@ public partial class MainWindow : Window
    private void DgResult_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
    {
       if (dgResult.SelectedItem is ResultRow row)
+      {
+         FoundItem item = row.Item;
+
+         // Spreadsheet hits are addressed as "Sheet1!B7"
+         string? sCell = string.IsNullOrEmpty(item.Sheet) ? null : $"{item.Sheet}!{item.Column}{item.Row}";
+
          ShowCurrentFileInPrewView(
             row.ParentFile,
-            Page: row.Item.Page,
-            LineNumberSelectIn: row.Item.LineNumber);
+            Page: item.Page,
+            LineNumberSelectIn: item.LineNumber ?? item.ParagraphNumber,
+            Cell: sCell);
+      }
    }
 
    private void CtrlExpandTree_Click(object sender, RoutedEventArgs e)
@@ -641,5 +660,22 @@ public partial class MainWindow : Window
    private void TbSkipped_Click(Object sender, MouseButtonEventArgs e)
    {
       new SkippedFilesWindow { Owner = this, DataContext = DataContext }.Show();
+   }
+
+   private void DgResult_MouseDoubleClick(Object sender, MouseButtonEventArgs e)
+   {
+      // Only data rows, not group headers or column headers
+      if (ItemsControl.ContainerFromElement(dgResult, e.OriginalSource as DependencyObject) is not DataGridRow) return;
+
+      OpenFile_Click(sender, e);
+   }
+
+   private void Find_Executed(Object sender, ExecutedRoutedEventArgs e)
+   {
+      cbSearchText.Focus();
+
+      // Select the text, so the next typing replaces the old search term
+      if (cbSearchText.Template.FindName("PART_EditableTextBox", cbSearchText) is TextBox tb)
+         tb.SelectAll();
    }
 }
