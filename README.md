@@ -12,7 +12,7 @@ A small and fast tool to find a search term in text, PDF or Microsoft Office fil
 * Filters: file size, modified date and excluded folders (excluded folders are never entered, which keeps big trees fast)
 * Preview of the selected file at the hit
 * List of skipped files with the reason (binary file, unsupported format, locked or damaged file)
-* Every file type is handled by a plugin: text files, PDF, Microsoft Office (docx, xlsx, pptx and their macro/template variants)
+* Every file type is handled by a plugin: text files, PDF, LibreOffice, Microsoft Office (docx, xlsx, pptx and their macro/template variants)
 
 Legacy binary formats like `.doc`, `.xls` and `.ppt` are not supported. They show up in the list of skipped files.
 
