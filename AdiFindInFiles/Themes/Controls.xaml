@@ -3,9 +3,9 @@
     <Style TargetType="DataGridColumnHeader">
         <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
         <Setter Property="BorderThickness" Value="0,0,1,1" />
         <Setter Property="Padding" Value="6,3" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}"/>
     </Style>
 
     <Style TargetType="StatusBar">

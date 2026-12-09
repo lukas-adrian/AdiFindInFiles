@@ -643,7 +643,7 @@ public class vmSearch : INotifyPropertyChanged
       {
          Log.Debug("getting extensions");
          var lstExtensionPairs = Extension
-            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(p => p.Trim())
             .Select(p =>
             {

@@ -16,7 +16,8 @@
     <SolidColorBrush x:Key="GroupHeaderBrush" Color="WhiteSmoke"/>
     <SolidColorBrush x:Key="GroupHeaderHoverBrush" Color="Gainsboro"/>
     <SolidColorBrush x:Key="SplitterBrush" Color="Gray"/>
-
+    <SolidColorBrush x:Key="GridLineBrush" Color="#B4BAC4"/>
+    
     <!-- System keys: most default templates read their colors from here -->
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#F0F0F0"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="Black"/>
