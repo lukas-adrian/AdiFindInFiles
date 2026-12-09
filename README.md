@@ -73,7 +73,7 @@ Every plugin has its own `ID` (GUID) and lists its file extensions. An extension
 * ~~(todo) expand the tree is too slow if there are a lot of nodes~~
 * ~~(idea) Tabs (I don't like that idea anymore)~~
 * ~~(idea) optional profiles for the history (dropped)~~
-* (todo) dark theme and a better design
+* ~~(todo) dark theme and a better design~~
 * (todo) setup file
 * (idea) export of the results (csv, clipboard)
 * (idea) archives (zip) and e-mails (eml, msg) as plugins
