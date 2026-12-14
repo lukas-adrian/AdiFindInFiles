@@ -1,6 +1,6 @@
 # AdiFindInFiles
 
-A small and fast tool to find a search term in text, PDF, Microsoft Office and LibreOffice files. Created with Rider and .NET 10 (WPF).
+A small, portable and fast tool to find a search term in text, PDF, Microsoft Office and LibreOffice files. Created with Rider and .NET 10 (WPF).
 
 ![main.png](images/mainwindow.png)
 
