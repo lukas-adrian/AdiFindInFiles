@@ -14,6 +14,7 @@ A small and fast tool to find a search term in text, PDF, Microsoft Office and L
 * List of skipped files with the reason (binary file, unsupported format, unreadable or damaged file)
 * Light and dark theme (the dark theme is experimental)
 * Every file type is handled by a plugin, so new file types can be added without changing the application
+* For a log file start the application with --log or create an empty file log.txt next to it. The log is written to the logs folder of the data folder.
 
 ## Supported file types
 
