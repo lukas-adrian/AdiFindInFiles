@@ -22,4 +22,8 @@
     <AssemblyFileVersionSettings>YearStamp.MonthStamp.DayStamp.None</AssemblyFileVersionSettings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+  </ItemGroup>
+
 </Project>

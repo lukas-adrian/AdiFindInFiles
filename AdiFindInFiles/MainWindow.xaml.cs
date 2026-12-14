@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using AdiFindInFiles.Classes;
 using AdiFindInFiles.Extensions;
 using AdiFindInFiles.Model;
 using AdiFindInFiles.ProgressBarWindow;
@@ -49,9 +50,8 @@ public partial class MainWindow : Window
 
       Log.Information("Loading application JSON settings");
 
-      string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-      string sHistoryFilePath = Path.Combine(appDataPath, sCompanyName, sProductName, "searchHistory.json");
-      string sSettingsFilePath = Path.Combine(appDataPath, sCompanyName, sProductName, "settings.json");
+      string sHistoryFilePath = Path.Combine(AppPaths.DataFolder, "searchHistory.json");
+      string sSettingsFilePath = Path.Combine(AppPaths.DataFolder, "settings.json");
       vmSearch vm = new(sSettingsFilePath, sHistoryFilePath);
 
       DataContext = vm;

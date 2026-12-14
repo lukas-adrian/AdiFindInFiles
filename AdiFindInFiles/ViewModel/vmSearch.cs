@@ -377,7 +377,7 @@ public class vmSearch : INotifyPropertyChanged
 
    #endregion Properties
 
-   private ILogger Log = Serilog.Log.ForContext<vmSearch>();
+   private readonly ILogger Log = Serilog.Log.ForContext<vmSearch>();
       
    public event PropertyChangedEventHandler PropertyChanged;
    public ICommand SearchCommand { get; private set; }
@@ -387,7 +387,7 @@ public class vmSearch : INotifyPropertyChanged
    private readonly modelSearch _model;
    private readonly string SettingsFilePath;
    private readonly string HistoryFilePath;
-   private SearchHistory SearchHistory;
+   private SearchHistory SearchHistory = new();
    private readonly Dictionary<String, ISearchInFolderPlugIn> _dicExtensionPlugin;
    public Dictionary<String, IPreviewPlugIn> _dicPrewviewPlugin { get; set; }
    private ConcurrentBag<PlugInBase.SearchResultFile> SearchResultListTmp;
@@ -934,14 +934,12 @@ public class vmSearch : INotifyPropertyChanged
    public void SaveHistory()
    {
       Log.Information("saving history");
-      if (!File.Exists(HistoryFilePath))
-      {
-         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(HistoryFilePath));
-         SearchHistory = new SearchHistory();
-      }
-         
+
+      // Safe to call every time, the folder may not exist yet
+      Directory.CreateDirectory(System.IO.Path.GetDirectoryName(HistoryFilePath));
+
       var updatedJson = JsonConvert.SerializeObject(SearchHistory, Formatting.Indented);
-      File.WriteAllText(HistoryFilePath, updatedJson); // Save to file
+      File.WriteAllText(HistoryFilePath, updatedJson);
    }
       
    /// <summary>
@@ -958,7 +956,7 @@ public class vmSearch : INotifyPropertyChanged
       if (File.Exists(HistoryFilePath))
       {
          var json = File.ReadAllText(HistoryFilePath);
-         SearchHistory = JsonConvert.DeserializeObject<SearchHistory>(json);
+         SearchHistory = JsonConvert.DeserializeObject<SearchHistory>(json) ?? new SearchHistory();
 
          if (SearchHistory != null)
          {
