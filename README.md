@@ -27,6 +27,8 @@ A small, portable and fast tool to find a search term in text, PDF, Microsoft Of
 
 Legacy binary formats like `.doc`, `.xls` and `.ppt` are not supported. They show up in the list of skipped files.
 
+Soon (next days): Add to Explorer menu adds Search here with AdiFindInFiles to the context menu of folders. The application also accepts a folder as parameter.
+
 To avoid for example opening big files in the preview or searching just a limited range of files there are some settings:
 
 ![settings.png](images/settings.png)
