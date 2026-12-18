@@ -15,6 +15,23 @@ A small, portable and fast tool to find a search term in text, PDF, Microsoft Of
 * Light and dark theme (the dark theme is experimental)
 * Every file type is handled by a plugin, so new file types can be added without changing the application
 * For a log file start the application with --log or create an empty file log.txt next to it. The log is written to the logs folder of the data folder.
+* Start a search from the Explorer: "Search here with AdiFindInFiles" in the context menu of folders
+* The preview opens directly at the selected hit
+
+## Start options
+
+### Search from the Explorer
+
+*Settings → Add to Explorer menu* adds **Search here with AdiFindInFiles** to the context menu of folders (right click on a folder or on the empty area inside a folder). On Windows 11 the entry is below *Show more options*. It is written for the current user only and can be removed again in the settings.
+
+### Parameters
+
+* `AdiFindInFiles.exe "C:\some\folder"` starts with this folder as search path
+* `AdiFindInFiles.exe --log` writes a log file (or create an empty file `log.txt` next to the exe). The log is written into the `logs` folder of the data folder and contains file paths and search terms.
+
+### Portable
+
+Settings and history are stored in the `Data` folder next to the application as long as the file `portable.txt` is there. Delete it to store them in `%AppData%\AdiFindInFiles` instead. If the folder is not writable, the application uses AppData.
 
 ## Supported file types
 
@@ -27,7 +44,7 @@ A small, portable and fast tool to find a search term in text, PDF, Microsoft Of
 
 Legacy binary formats like `.doc`, `.xls` and `.ppt` are not supported. They show up in the list of skipped files.
 
-Soon (next days): Add to Explorer menu adds Search here with AdiFindInFiles to the context menu of folders. The application also accepts a folder as parameter.
+Add to Explorer menu adds Search here with AdiFindInFiles to the context menu of folders. The application also accepts a folder as parameter.
 
 To avoid for example opening big files in the preview or searching just a limited range of files there are some settings:
 

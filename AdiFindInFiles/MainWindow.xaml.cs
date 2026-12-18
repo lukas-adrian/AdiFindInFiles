@@ -65,6 +65,21 @@ public partial class MainWindow : Window
 
       vm.LoadSettings();
       vm.LoadHistory();
+      
+      // A folder (or a file, then its folder) given as parameter replaces the saved path
+      string? sArgPath = Environment.GetCommandLineArgs().Skip(1)
+         .FirstOrDefault(a => !a.StartsWith("--"))?.Trim('"');
+
+      if (!string.IsNullOrEmpty(sArgPath))
+      {
+         // A drive root like C: needs its backslash
+         if (sArgPath.Length == 2 && sArgPath[1] == ':') sArgPath += "\\";
+
+         if (File.Exists(sArgPath)) sArgPath = Path.GetDirectoryName(sArgPath);
+
+         if (sArgPath != null && Directory.Exists(sArgPath))
+            vm.Path = sArgPath;
+      }
 
       SplitterColumn.Width = new GridLength(0);
       PreviewColumn.Width = new GridLength(0);
@@ -257,6 +272,7 @@ public partial class MainWindow : Window
          SplitterColumn.Width = new GridLength(4);
          PreviewColumn.Width = new GridLength(vm.MaxPreviewWidth);
          butPreview.Content = "<<<";
+         ShowSelectedRowInPreview();
       }
       else
       {
@@ -277,32 +293,6 @@ public partial class MainWindow : Window
       dlg.ShowDialog();
    }
 
-   // /// <summary>
-   // /// 
-   // /// </summary>
-   // /// <param name="sender"></param>
-   // /// <param name="e"></param>
-   // private void ButPath_Click(object sender, RoutedEventArgs e)
-   // {
-   //    var openFolderDialog = new Microsoft.Win32.OpenFolderDialog
-   //    {
-   //       Title = "Select a Directory",
-   //       DefaultDirectory = @"C:\"
-   //    };
-   //
-   //    if (openFolderDialog.ShowDialog() == true)
-   //    {
-   //       string selectedPath = openFolderDialog.FolderName;
-   //
-   //       vmSearch vm = DataContext as vmSearch;
-   //
-   //       if (vm.SearchPaths.All(path => string.Compare(path, selectedPath, StringComparison.OrdinalIgnoreCase) != 0))
-   //          vm.SearchPaths.Add(selectedPath);
-   //
-   //       cbSearchPath.SelectedItem = selectedPath; // Set selected path
-   //       vm.AddItemToPath(cbSearchPath.Text);
-   //    }
-   // }
 
    /// <summary>
    /// 
@@ -620,6 +610,11 @@ public partial class MainWindow : Window
    }
 
    private void DgResult_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+   {
+      ShowSelectedRowInPreview();
+   }
+
+   private void ShowSelectedRowInPreview()
    {
       if (dgResult.SelectedItem is ResultRow row)
       {

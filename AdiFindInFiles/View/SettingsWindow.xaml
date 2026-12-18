@@ -23,6 +23,7 @@
             <Label Content="Max items in history (0 = nothing saved)" Padding="0" VerticalAlignment="Center" Width="270"/>
             <TextBox Width="50" Text="{Binding MaxHistoryItems, UpdateSourceTrigger=PropertyChanged}"/>
         </StackPanel>
+        <Button Style="{StaticResource ModernButton}" x:Name="butShell" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="10,5" Click="ShellIntegration_Click"/>
         <Button Style="{StaticResource ModernButton}" Content="Clear History" Width="110" HorizontalAlignment="Left" Margin="0,8,0,15" Click="ClearHistory_Click"/>
         <Button Style="{StaticResource ModernButton}" Content="Close" Width="80" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"/>
     </StackPanel>

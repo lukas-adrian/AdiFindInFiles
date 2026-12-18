@@ -13,6 +13,9 @@ public partial class App : Application
 {
    public App()
    {
+      // Started from the Explorer menu the working directory is the browsed folder
+      Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+      
       // Set up the global Serilog logger
       bool bLogToFile =
          Environment.GetCommandLineArgs().Skip(1).Contains("--log", StringComparer.OrdinalIgnoreCase) ||

@@ -18,6 +18,12 @@ public static class PluginLoader
       List<ISearchInFolderPlugIn> pluginsSearch = new();
       List<IPreviewPlugIn> pluginsPreView = new();
 
+      if (!Directory.Exists(directory))
+      {
+         Log.Warning("plugin folder {dir} not found", directory);
+         return (pluginsSearch, pluginsPreView);
+      }
+      
       foreach (string sPlugInDir in Directory.GetDirectories(directory))
       {
          foreach (string file in Directory.GetFiles(sPlugInDir, "*.fif.dll"))

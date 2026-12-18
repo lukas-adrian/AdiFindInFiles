@@ -447,7 +447,7 @@ public class vmSearch : INotifyPropertyChanged
       _dicExtensionPlugin = new Dictionary<String, ISearchInFolderPlugIn>();
       _dicPrewviewPlugin = new Dictionary<String, IPreviewPlugIn>();
 
-      string sPlugInFolder = System.IO.Path.Combine(Directory.GetCurrentDirectory(), "PlugIns");
+      string sPlugInFolder = System.IO.Path.Combine(AppContext.BaseDirectory, "PlugIns");
          
       (List<ISearchInFolderPlugIn> search, List<IPreviewPlugIn> preview) PlugIns = PluginLoader.LoadPlugins(sPlugInFolder);
  
