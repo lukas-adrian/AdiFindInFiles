@@ -52,7 +52,7 @@ To avoid for example opening big files in the preview or searching just a limite
 
 ## Download
 
-Download the zip file of the latest release, extract it somewhere and start the application. There is no setup file yet.
+Download the zip/7z file of the latest release, extract it somewhere and start the application. There is no setup file yet.
 
 [Latest release](https://github.com/lukas-adrian/AdiFindInFiles/releases/latest)
 
