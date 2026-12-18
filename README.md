@@ -116,7 +116,7 @@ A plugin is executable code, so only use plugins from sources you trust.
 * ~~(todo) expand the tree is too slow if there are a lot of nodes~~
 * ~~(todo) change the design, dark theme~~
 * ~~(idea) Tabs and profiles for the history (dropped)~~
-* (todo) setup file
+* (idea) setup file
 * (idea) archives (zip) and e-mails (eml, msg) as plugins
 * (idea) show the hits while the search is still running
 * (idea) finish the dark theme (date picker, check boxes)
